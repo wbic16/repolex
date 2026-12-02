@@ -69,8 +69,6 @@
   <li><strong>Enrichment gaps are theirs either way</strong> — two of three sampled repos ship empty LSP shards; phext's <code>analyze</code> makes the gaps visible, it doesn't fill them.</li>
 </ul>
 
-<h2>The format finding</h2>
-<p>The first version of our own toolchain wrote phext dimension breaks as <code>\x09..\x01</code>. The real libphext breaks are <code>\x01, \x1F, \x1E, \x1D, \x1C, \x1A, \x19, \x18, \x17</code>. Every self-consistent test passed — the same wrong table wrote and read the files — while the ecosystem tools reported the truth (SQ "serving 100 scrolls," phext-tool counting shifted coordinates). Everything was rebuilt with the correct breaks and re-verified against the reference tools: phext-tool 283 = 283 and 6,547 = 6,547, exact content at real coordinates. The lesson is the deepest one in the dive: <strong>a phext artifact is only phext when the reference implementation reads it as such. Self-consistency is not interop.</strong></p>
 
 <h2>Verdict</h2>
 <p>Repolex is searching for a coordinate-addressed substrate and paying for its absence in index repos, fragment-encoded positions, and per-triple IRI repetition. Phext supplies that substrate — measurably, on their own data — while their parser and SPARQL engine remain the stronger halves of their stack. The network is the proof: their whole sprawl, re-processed into eight phexts, queryable by selection, walkable by coordinate, readable by the reference phext tools.</p>

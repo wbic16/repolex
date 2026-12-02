@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild vocabulary/tooling/network phexts with libphext breaks."""
+"""Rebuild vocabulary/tooling/network phexts."""
 import json
 
 BREAKS = ["\x01", "\x1f", "\x1e", "\x1d", "\x1c", "\x1a", "\x19", "\x18", "\x17"]

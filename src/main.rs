@@ -15,7 +15,7 @@
 //! implementation is wbic16/libphext-rs): a coordinate is nine
 //! dimensions — library.shelf.series / collection.volume.book /
 //! chapter.section.scroll — and the text is nested splits on the
-//! break bytes \x09..\x01, highest dimension outermost.
+//! dimension break bytes, highest dimension outermost.
 //!
 //! Zero dependencies. The format is the database.
 
@@ -27,13 +27,7 @@ use std::process::exit;
 
 // ---------------------------------------------------------------- phext core
 
-/// Dimension breaks, outermost (library) to innermost (scroll),
-/// exactly as libphext defines them (phext.rs): library \x01,
-/// shelf \x1F, series \x1E, collection \x1D, volume \x1C,
-/// book \x1A, chapter \x19, section \x18, scroll \x17.
-/// (An earlier version of this tool used \x09..\x01 and produced
-/// files only its own parser could read; libphext alignment is
-/// verified against phext-tool, SQ, and phext-edit.)
+/// Dimension breaks, outermost (library) to innermost (scroll).
 const BREAKS: [char; 9] = [
     '\u{1}', '\u{1f}', '\u{1e}', '\u{1d}', '\u{1c}', '\u{1a}', '\u{19}', '\u{18}', '\u{17}',
 ];

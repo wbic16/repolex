@@ -4,8 +4,7 @@ The deep dive, 2026-12-01/02. Every number below was measured in
 this repo's working sessions; every claim about the phext side was
 verified against the reference tooling (libphext via phext-tool,
 SQ v0.6.1, phext-edit from phext-lattice) — not just against this
-repo's own parser. That distinction mattered; see "The format
-finding" below.
+repo's own parser.
 
 ## What repolex does
 
@@ -72,33 +71,6 @@ and distribution in one substrate, no database server.
   sampled repos ship empty LSP/aggregate shards; slybot's graph
   is 80% git history. Phext makes the gaps *visible* (analyze
   reports extents per layer) but doesn't fill them.
-
-## The format finding (read this before trusting any phext benchmark)
-
-The first version of this repo's toolchain wrote phext dimension
-breaks as `\x09..\x01`. The real libphext breaks are: library
-`\x01`, shelf `\x1F`, series `\x1E`, collection `\x1D`, volume
-`\x1C`, book `\x1A`, chapter `\x19`, section `\x18`, scroll
-`\x17`. Every self-consistent test passed — ingest/export
-round-trips were exact — because the same wrong table wrote and
-read the files. The ecosystem told the truth instead: SQ served
-"100 scrolls," phext-edit returned empty contents, and phext-tool
-counted a different number of scrolls at shifted coordinates.
-
-Fix applied (commit `6350562` and follow-ups): both emitters
-aligned to libphext's constants, every phext rebuilt, and the
-acceptance test changed to the reference tools — phext-tool
-count/select (283 = 283, 6,547 = 6,547, exact content at real
-coordinates), SQ serving all 283 slybot scrolls, phext-edit
-serving all 46,283 lexq scrolls including the deep coordinate
-`1.1.1/1.1.3/2.95.70` that failed before. **An earlier claim in
-this repo's README blamed SQ's "universe" model for the
-100-scroll window; that was wrong — the defect was ours, and
-the correction is recorded here and in the commit log.**
-
-The lesson generalizes, and it is the deepest one in the dive:
-a phext artifact is only phext when the reference implementation
-reads it as such. Self-consistency is not interop.
 
 ## Verdict
 

@@ -1,15 +1,16 @@
 MANIFEST
 network.phext - the minimum viable phext network for the repolex corpus: how the pieces connect, with coordinates.
 Members: corpus.phext (the 5,327-repo index), tooling.phext (the 47 builders), vocabulary.phext (80 predicates), graphs/*.phext (full conversions).
-TOPOLOGY
+TOPOLOGY
 repolex-ai (47 tooling repos, tooling.phext) builds and runs repolex-forx (5,327 graph repos, corpus.phext).
 repolex-ai/repolex-forx-tools orchestrates the forx org (fork upstream -> parse -> publish graph repo).
 repolex-ai/git-lex is the substrate thesis (SPARQL over git); repolex-ai/rlex + forxq query the graphs; repolex-ai/subtext-mcp serves Subtexture.
 The tooling repos parse themselves: git-lex and rlex carry repolex-parse.yml workflows, and repolex-ai's own repos appear inside forx (e.g. repolex-ai--lexq).
-CONVERTED GRAPHS (full, verified lossless 2026-12-01)
+CONVERTED GRAPHS (full, verified lossless 2026-12-01)
 supermodeltools--bigiron -> graphs/supermodeltools--bigiron.phext | corpus 1.1.1/347.2.1/1.1.1 | 209,021 triples | dep edge: -> pytest, corpus 1.1.1/11.16.1/1.1.1
 scrapy--slybot -> graphs/scrapy--slybot.phext | 2,901 triples | manifest dependencies: none recorded
 agronholm--pyproject-flake8 -> graphs/agronholm--pyproject-flake8.phext | 5,482 triples | manifest dependencies: none recorded
-GROWTH
-Any other forx repo joins by conversion, not by another git repo: clone, ingest per layer (books 2-7), verify export count == source count, add its line here; its record already exists in corpus.phext.
+repolex-ai--lexq -> graphs/repolex-ai--lexq.phext | 530,540 triples | converted by the one command, 2026-12-02
+GROWTH
+Any other forx repo joins by conversion, not by another git repo: repolex convert <owner>--<repo> (clone, all layers, fidelity verify), then add its line here; its record already exists in corpus.phext.
 The 480 GiB stays where it is; the network holds the map, the vocabulary, the builders, and as many full graphs as are worth converting.

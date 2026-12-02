@@ -27,8 +27,15 @@ use std::process::exit;
 
 // ---------------------------------------------------------------- phext core
 
+/// Dimension breaks, outermost (library) to innermost (scroll),
+/// exactly as libphext defines them (phext.rs): library \x01,
+/// shelf \x1F, series \x1E, collection \x1D, volume \x1C,
+/// book \x1A, chapter \x19, section \x18, scroll \x17.
+/// (An earlier version of this tool used \x09..\x01 and produced
+/// files only its own parser could read; libphext alignment is
+/// verified against phext-tool, SQ, and phext-edit.)
 const BREAKS: [char; 9] = [
-    '\u{9}', '\u{8}', '\u{7}', '\u{6}', '\u{5}', '\u{4}', '\u{3}', '\u{2}', '\u{1}',
+    '\u{1}', '\u{1f}', '\u{1e}', '\u{1d}', '\u{1c}', '\u{1a}', '\u{19}', '\u{18}', '\u{17}',
 ];
 
 type Coord = [usize; 9];

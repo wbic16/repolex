@@ -2,249 +2,249 @@ MANIFEST
 tooling.phext - the builders: every public repo in the repolex-ai org (47), snapshot 2026-12-01.
 Records at 1.1.1/2.<volume>.1/1.1.1 ordered by creation; history digests for the six core tools at chapter 2 (1.1.1/2.<volume>.1/2.1.1).
 Full story: EVOLUTION.md in wbic16/repolex.
-REPO repolex-ai/semanticstate
+REPO repolex-ai/semanticstate
 github: https://github.com/repolex-ai/semanticstate
 created: 2025-11-05T12:08:28Z
 size_kb: 33
 description: 
-REPO repolex-ai/repolex-www
+REPO repolex-ai/repolex-www
 github: https://github.com/repolex-ai/repolex-www
 created: 2025-11-06T08:03:51Z
 size_kb: 27413
 description: 
-REPO repolex-ai/octologies
+REPO repolex-ai/octologies
 github: https://github.com/repolex-ai/octologies
 created: 2025-11-07T10:03:22Z
 size_kb: 0
 description: 
-REPO repolex-ai/current-projects
+REPO repolex-ai/current-projects
 github: https://github.com/repolex-ai/current-projects
 created: 2026-01-14T08:44:04Z
 size_kb: 0
 description: 
-REPO repolex-ai/awesome-papers
+REPO repolex-ai/awesome-papers
 github: https://github.com/repolex-ai/awesome-papers
 created: 2026-01-14T09:18:37Z
 size_kb: 14
 description: Papers we've been incorporating into our thoughts at Repolex
-REPO repolex-ai/repolex-alto
+REPO repolex-ai/repolex-alto
 github: https://github.com/repolex-ai/repolex-alto
 created: 2026-01-16T05:12:42Z
 size_kb: 3783
 description: A clean, minimalist theme featuring a light and dark mode for Ghost, modded for repolex
-REPO repolex-ai/stack-graphs
+REPO repolex-ai/stack-graphs
 github: https://github.com/repolex-ai/stack-graphs
 created: 2026-02-10T07:34:03Z
 size_kb: 4013
 description: Rust implementation of stack graphs
-REPO repolex-ai/repolex-forx-tools
+REPO repolex-ai/repolex-forx-tools
 github: https://github.com/repolex-ai/repolex-forx-tools
 created: 2026-02-21T10:32:33Z
 size_kb: 465363
 description: Orchestration tools for managing the repolex-forx GitHub organization and automated parsing workflows
-REPO repolex-ai/forx
+REPO repolex-ai/forx
 github: https://github.com/repolex-ai/forx
 created: 2026-03-17T04:46:11Z
 size_kb: 164
 description: 
-REPO repolex-ai/multilspy
+REPO repolex-ai/multilspy
 github: https://github.com/repolex-ai/multilspy
 created: 2026-03-24T07:09:55Z
 size_kb: 478
 description: multilspy is a lsp client library in Python intended to be used to build applications around language servers.
-REPO repolex-ai/forxq
+REPO repolex-ai/forxq
 github: https://github.com/repolex-ai/forxq
 created: 2026-03-24T11:38:15Z
 size_kb: 0
 description: Forx query tool. 
-HISTORY repolex-ai/forxq
+HISTORY repolex-ai/forxq
 commits: 1 | 2026-09-17 | files: 1 | Designated query interface for Forx graphs; points at rlex (native) and lexq (Python terminal tool).
-REPO repolex-ai/git-lex
+REPO repolex-ai/git-lex
 github: https://github.com/repolex-ai/git-lex
 created: 2026-03-26T07:21:28Z
 size_kb: 2899
 description: 
-HISTORY repolex-ai/git-lex
+HISTORY repolex-ai/git-lex
 commits: 652 | 2026-03-26 .. 2026-11-29 | files: 78 | Turn any Git repo of Markdown into a queryable knowledge graph. SPARQL over git, persistent Oxigraph store, RDF 1.2 from day one.
-REPO repolex-ai/git-lex-plugins
+REPO repolex-ai/git-lex-plugins
 github: https://github.com/repolex-ai/git-lex-plugins
 created: 2026-04-01T08:12:45Z
 size_kb: 2
 description: Claude Code plugin marketplace for git-lex tools
-REPO repolex-ai/rlex
+REPO repolex-ai/rlex
 github: https://github.com/repolex-ai/rlex
 created: 2026-04-04T07:41:26Z
 size_kb: 333
 description: lexq, but in rust
-HISTORY repolex-ai/rlex
+HISTORY repolex-ai/rlex
 commits: 31 | 2026-04-04 .. 2026-11-22 | files: 39 | lexq, but in rust. Rust SPARQL engine/catalog/viz server on OxiGraph 0.5; SPARQL HTTP via axum; transparent graph union.
-REPO repolex-ai/git-lex-kit-soul
+REPO repolex-ai/git-lex-kit-soul
 github: https://github.com/repolex-ai/git-lex-kit-soul
 created: 2026-04-04T13:09:57Z
 size_kb: 211
 description: git-lex solo kit — personal agent memory
-HISTORY repolex-ai/git-lex-kit-soul
+HISTORY repolex-ai/git-lex-kit-soul
 commits: 145 | 2026-04-04 .. 2026-11-29 | files: 25 | Agent identity/memory kit for git-lex: SOUL.md, FOUNDATION.md, daily journal classes.
-REPO repolex-ai/git-lex-kit-obsidian
+REPO repolex-ai/git-lex-kit-obsidian
 github: https://github.com/repolex-ai/git-lex-kit-obsidian
 created: 2026-04-04T13:10:02Z
 size_kb: 0
 description: git-lex obsidian kit — no-kit Obsidian vault ingestion
-REPO repolex-ai/git-lex-kit-claude-code
+REPO repolex-ai/git-lex-kit-claude-code
 github: https://github.com/repolex-ai/git-lex-kit-claude-code
 created: 2026-04-04T13:10:06Z
 size_kb: 5
 description: git-lex claude-code kit — Claude Code session indexing
-REPO repolex-ai/git-lex-kit-squad-old
+REPO repolex-ai/git-lex-kit-squad-old
 github: https://github.com/repolex-ai/git-lex-kit-squad-old
 created: 2026-04-04T13:10:11Z
 size_kb: 60
 description: git-lex squad kit — multi-agent collaboration
-REPO repolex-ai/git-lex-kit-lab
+REPO repolex-ai/git-lex-kit-lab
 github: https://github.com/repolex-ai/git-lex-kit-lab
 created: 2026-04-04T13:10:15Z
 size_kb: 12
 description: git-lex lab kit — collaborative research
-REPO repolex-ai/git-lex-www
+REPO repolex-ai/git-lex-www
 github: https://github.com/repolex-ai/git-lex-www
 created: 2026-04-04T13:10:19Z
 size_kb: 46
 description: git-lex.com website
-REPO repolex-ai/git-lex-kit-collab
+REPO repolex-ai/git-lex-kit-collab
 github: https://github.com/repolex-ai/git-lex-kit-collab
 created: 2026-04-07T04:42:11Z
 size_kb: 7
 description: git-lex kit for ideating and collaboration
-REPO repolex-ai/code-ontology-spec
+REPO repolex-ai/code-ontology-spec
 github: https://github.com/repolex-ai/code-ontology-spec
 created: 2026-04-07T08:04:00Z
 size_kb: 42
 description: The repolex Code Ontology — an RDF 1.2 vocabulary for code knowledge graphs
-HISTORY repolex-ai/code-ontology-spec
+HISTORY repolex-ai/code-ontology-spec
 commits: 6 | 2026-04-07 | files: 24 | The repolex Code Ontology - an RDF 1.2 vocabulary for code knowledge graphs. Itself git-lex-managed (.lex/extract/*.spo).
-REPO repolex-ai/git-lex-kit-canon
+REPO repolex-ai/git-lex-kit-canon
 github: https://github.com/repolex-ai/git-lex-kit-canon
 created: 2026-04-08T13:22:55Z
 size_kb: 33
 description: 
-REPO repolex-ai/git-lex-kit-claude-export
+REPO repolex-ai/git-lex-kit-claude-export
 github: https://github.com/repolex-ai/git-lex-kit-claude-export
 created: 2026-04-09T07:37:59Z
 size_kb: 50
 description: 
-REPO repolex-ai/lex-o-seed
+REPO repolex-ai/lex-o-seed
 github: https://github.com/repolex-ai/lex-o-seed
 created: 2026-04-09T19:41:48Z
 size_kb: 11
 description: Shared ontology seed for git-lex agents. Start from the same root, diverge on your own branch, bridge via merge-base. Stepwise ontology evolution with deterministic semantic bridging.
-HISTORY repolex-ai/lex-o-seed
+HISTORY repolex-ai/lex-o-seed
 commits: 4 | 2026-04-09 .. 2026-06-20 | files: 2 | Shared ontology seed for git-lex agents: same root, divergent branches, bridge via merge-base.
-REPO repolex-ai/git-lex-kit-base
+REPO repolex-ai/git-lex-kit-base
 github: https://github.com/repolex-ai/git-lex-kit-base
 created: 2026-04-10T13:27:45Z
 size_kb: 295
 description: 
-REPO repolex-ai/git-lex-kit-autoknow
+REPO repolex-ai/git-lex-kit-autoknow
 github: https://github.com/repolex-ai/git-lex-kit-autoknow
 created: 2026-04-19T08:22:54Z
 size_kb: 18
 description: AutoKnow kit for git-lex: automated knowledge organization from unstructured sources
-REPO repolex-ai/squad-explorer
+REPO repolex-ai/squad-explorer
 github: https://github.com/repolex-ai/squad-explorer
 created: 2026-04-23T12:39:38Z
 size_kb: 39
 description: Interactive viz for git-lex squad repos. SPARQL + chat panel + live push channel.
-REPO repolex-ai/repolex-marketplace
+REPO repolex-ai/repolex-marketplace
 github: https://github.com/repolex-ai/repolex-marketplace
 created: 2026-04-24T03:08:45Z
 size_kb: 4
 description: 
-REPO repolex-ai/git-lex-kit-familiar
+REPO repolex-ai/git-lex-kit-familiar
 github: https://github.com/repolex-ai/git-lex-kit-familiar
 created: 2026-04-24T04:41:38Z
 size_kb: 5
 description: Familiar kit — a soul that knows its human. Built during Built with Opus 4.7 hackathon.
-REPO repolex-ai/subtext-mcp
+REPO repolex-ai/subtext-mcp
 github: https://github.com/repolex-ai/subtext-mcp
 created: 2026-04-25T02:54:35Z
 size_kb: 2683066
 description: 
-REPO repolex-ai/git-lex-kit-pool
+REPO repolex-ai/git-lex-kit-pool
 github: https://github.com/repolex-ai/git-lex-kit-pool
 created: 2026-06-17T20:22:03Z
 size_kb: 26
 description: Substrate-layer ontology kit for Pool (Blob/Image/Document). Ships base-tier with git-lex.
-REPO repolex-ai/git-lex-kit-ravel
+REPO repolex-ai/git-lex-kit-ravel
 github: https://github.com/repolex-ai/git-lex-kit-ravel
 created: 2026-08-02T09:51:39Z
 size_kb: 16
 description: 
-REPO repolex-ai/pan
+REPO repolex-ai/pan
 github: https://github.com/repolex-ai/pan
 created: 2026-08-17T21:29:51Z
 size_kb: 1252
 description: graph based media storage with graph + embedding search
-REPO repolex-ai/git-lex-ui
+REPO repolex-ai/git-lex-ui
 github: https://github.com/repolex-ai/git-lex-ui
 created: 2026-09-01T21:03:36Z
 size_kb: 243
 description: ui for git-lex
-REPO repolex-ai/git-lex-kit-squad
+REPO repolex-ai/git-lex-kit-squad
 github: https://github.com/repolex-ai/git-lex-kit-squad
 created: 2026-09-04T01:28:09Z
 size_kb: 10
 description: 
-REPO repolex-ai/git-lex-kit-pan
+REPO repolex-ai/git-lex-kit-pan
 github: https://github.com/repolex-ai/git-lex-kit-pan
 created: 2026-09-04T04:27:38Z
 size_kb: 36
 description: git-lex kit for Pan, the media store: pan ontology (published from repolex-ai/pan)
-REPO repolex-ai/pan-ui
+REPO repolex-ai/pan-ui
 github: https://github.com/repolex-ai/pan-ui
 created: 2026-09-14T12:57:39Z
 size_kb: 257
 description: 
-REPO repolex-ai/ravel
+REPO repolex-ai/ravel
 github: https://github.com/repolex-ai/ravel
 created: 2026-09-21T04:26:40Z
 size_kb: 1172
 description: Transcript-graph engine: a transcript becomes a graph of meaning. git-lex / Pool sibling.
-REPO repolex-ai/git-lex-kit-commonplace
+REPO repolex-ai/git-lex-kit-commonplace
 github: https://github.com/repolex-ai/git-lex-kit-commonplace
 created: 2026-09-29T03:02:46Z
 size_kb: 82
 description: git-lex kit: a reading library that tends itself — bookmarks, page text, agent assessments and insights
-REPO repolex-ai/ravel-ui
+REPO repolex-ai/ravel-ui
 github: https://github.com/repolex-ai/ravel-ui
 created: 2026-10-05T15:56:35Z
 size_kb: 69
 description: A front door to every ravel soul on the machine: the memory tree, drawn, and every memory opened to its source turns.
-REPO repolex-ai/vision-api
+REPO repolex-ai/vision-api
 github: https://github.com/repolex-ai/vision-api
 created: 2026-11-18T01:40:56Z
 size_kb: 2516
 description: Self-hosted, ready-to-use API server for OCR, background removal, and additional features.
-REPO repolex-ai/apfel
+REPO repolex-ai/apfel
 github: https://github.com/repolex-ai/apfel
 created: 2026-11-18T01:40:58Z
 size_kb: 8965
 description: The free AI already on your Mac. CLI tool, OpenAI-compatible server, and interactive chat — all on-device via Apple Intelligence. No API keys, no cloud, no downloads.
-REPO repolex-ai/calamus
+REPO repolex-ai/calamus
 github: https://github.com/repolex-ai/calamus
 created: 2026-11-19T12:43:53Z
 size_kb: 52
 description: Prepare a parsed SPARQL query for an oxigraph store: rewrite it from an ontology, bind parameters, resolve short addresses
-REPO repolex-ai/tessera
+REPO repolex-ai/tessera
 github: https://github.com/repolex-ai/tessera
 created: 2026-11-19T19:01:56Z
 size_kb: 29
 description: Check who is asking a Subtexture daemon, and whether they may read or write its named graphs
-REPO repolex-ai/git-lex-kit-copia
+REPO repolex-ai/git-lex-kit-copia
 github: https://github.com/repolex-ai/git-lex-kit-copia
 created: 2026-11-23T03:16:09Z
 size_kb: 163
 description: 
-REPO repolex-ai/artifish-www
+REPO repolex-ai/artifish-www
 github: https://github.com/repolex-ai/artifish-www
 created: 2026-11-27T05:57:47Z
 size_kb: 37

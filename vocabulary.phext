@@ -3,163 +3,163 @@ vocabulary.phext - the shared ontology observed across the converted repolex-for
 Source: distinct predicates in blob + AST-aggregate layers of supermodeltools--bigiron, scrapy--slybot, agronholm--pyproject-flake8 (converted 2026-12-01).
 Scrolls: one per predicate at 1.1.1/2.<rank>.1/1.1.1, ordered by observed count, descending.
 Distinct predicates: 80
-PREDICATE <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>
+PREDICATE <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>
 observed: 35657
-PREDICATE <http://www.w3.org/2000/01/rdf-schema#label>
+PREDICATE <http://www.w3.org/2000/01/rdf-schema#label>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/type>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/type>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/startRow>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/startRow>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/startColumn>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/startColumn>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/grammarName>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/grammarName>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/endRow>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/endRow>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/endColumn>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/endColumn>
 observed: 16856
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/parent>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/parent>
 observed: 16801
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/text>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/core/text>
 observed: 16586
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/sourceUrl>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/sourceUrl>
 observed: 4181
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/sourceBlobNode>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/sourceBlobNode>
 observed: 4181
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/filePath>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/filePath>
 observed: 4181
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/containedInBlob>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/containedInBlob>
 observed: 4181
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_object>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_object>
 observed: 725
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_attribute>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_attribute>
 observed: 725
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_argument>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_argument>
 observed: 650
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_name>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_name>
 observed: 595
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_name>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_name>
 observed: 465
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_function>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_function>
 observed: 389
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_arguments>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_arguments>
 observed: 389
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_left>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_left>
 observed: 293
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_right>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_right>
 observed: 267
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_body>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_body>
 observed: 257
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/parameterIndex>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/parameterIndex>
 observed: 254
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/assignsTo>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/assignsTo>
 observed: 251
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/lineCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/lineCount>
 observed: 215
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_value>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_value>
 observed: 210
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/cyclomaticComplexity>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/cyclomaticComplexity>
 observed: 168
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_parameters>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_parameters>
 observed: 168
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/markdown/field_heading_content>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/markdown/field_heading_content>
 observed: 164
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_value>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_value>
 observed: 139
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_type>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_type>
 observed: 136
-PREDICATE <https://repolex.ai/ontology/repolex/usesOntology>
+PREDICATE <https://repolex.ai/ontology/repolex/usesOntology>
 observed: 110
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/resolutionNode>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/resolutionNode>
 observed: 84
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_body>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_body>
 observed: 84
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_return_type>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_return_type>
 observed: 78
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_module_name>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_module_name>
 observed: 60
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_redirect>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_redirect>
 observed: 59
-PREDICATE <https://repolex.ai/ontology/repolex/root>
+PREDICATE <https://repolex.ai/ontology/repolex/root>
 observed: 55
-PREDICATE <https://repolex.ai/ontology/repolex/language>
+PREDICATE <https://repolex.ai/ontology/repolex/language>
 observed: 55
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_destination>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_destination>
 observed: 53
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_consequence>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_consequence>
 observed: 50
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_condition>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_condition>
 observed: 50
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_argument>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_argument>
 observed: 49
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/methodCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/methodCount>
 observed: 47
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_expression>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_expression>
 observed: 46
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_condition>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_condition>
 observed: 41
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_right>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_right>
 observed: 35
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_operator>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_operator>
 observed: 35
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_left>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_left>
 observed: 35
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_key>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_key>
 observed: 30
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_descriptor>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_descriptor>
 observed: 30
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/yaml/field_value>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/yaml/field_value>
 observed: 27
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/yaml/field_key>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/yaml/field_key>
 observed: 27
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_subscript>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_subscript>
 observed: 22
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_definition>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_definition>
 observed: 16
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/gitignore/field_directory_flag>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/gitignore/field_directory_flag>
 observed: 13
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_superclasses>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_superclasses>
 observed: 8
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/gitignore/field_relative_flag>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/gitignore/field_relative_flag>
 observed: 8
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/fieldCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/fieldCount>
 observed: 5
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_index>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_index>
 observed: 5
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_variable>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/bash/field_variable>
 observed: 4
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_alternative>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/python/field_alternative>
 observed: 3
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/returnCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/returnCount>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/parameterCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/parameterCount>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/nestingDepth>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/nestingDepth>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/loopCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/loopCount>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/exceptionHandlerCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/exceptionHandlerCount>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/branchCount>
+PREDICATE <https://repolex.ai/ontology/repolex/ast-extension/branchCount>
 observed: 2
-PREDICATE <https://repolex.ai/ontology/repolex/security/unicodeAnomaly>
+PREDICATE <https://repolex.ai/ontology/repolex/security/unicodeAnomaly>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/totalFindings>
+PREDICATE <https://repolex.ai/ontology/repolex/security/totalFindings>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/tier>
+PREDICATE <https://repolex.ai/ontology/repolex/security/tier>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/maxSeverityTier>
+PREDICATE <https://repolex.ai/ontology/repolex/security/maxSeverityTier>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/hasUnicodeAnomaly>
+PREDICATE <https://repolex.ai/ontology/repolex/security/hasUnicodeAnomaly>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/detectedBy>
+PREDICATE <https://repolex.ai/ontology/repolex/security/detectedBy>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/charCount>
+PREDICATE <https://repolex.ai/ontology/repolex/security/charCount>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/repolex/security/anomalyType>
+PREDICATE <https://repolex.ai/ontology/repolex/security/anomalyType>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/rst/field_name>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/rst/field_name>
 observed: 1
-PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/rst/field_link>
+PREDICATE <https://repolex.ai/ontology/extracts/tree-sitter/tree-sitter/v0.25/lang/rst/field_link>
 observed: 1

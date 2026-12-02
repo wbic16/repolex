@@ -222,7 +222,24 @@ fn parse_triple(line: &str) -> Option<Triple> {
 // One subject, one scroll, one address — the phext form of a
 // content-addressed shard, without the shard file or the repo.
 
-fn ingest(nq_text: &str, layer: usize) -> String {
+fn ingest(nq_text: &str, layer: usize, base: &str) -> String {
+    // subjects already in the base phext under this layer keep their
+    // coordinates; new subjects continue the ordinal sequence.
+    let mut scrolls: BTreeMap<Coord, String> = toc(base).into_iter().collect();
+    let mut existing: BTreeMap<String, Coord> = BTreeMap::new();
+    let mut max_ord: i64 = -1;
+    for (coord, scroll) in &scrolls {
+        if coord[5] != layer {
+            continue;
+        }
+        if let Some(first) = scroll.lines().next() {
+            if let Some(subj) = first.strip_prefix("SUBJECT ") {
+                existing.insert(subj.to_string(), *coord);
+                let ord = ((coord[6] - 1) * 10000 + (coord[7] - 1) * 100 + (coord[8] - 1)) as i64;
+                max_ord = max_ord.max(ord);
+            }
+        }
+    }
     let mut by_subject: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     let mut order: Vec<String> = Vec::new();
     for line in nq_text.lines() {
@@ -236,17 +253,32 @@ fn ingest(nq_text: &str, layer: usize) -> String {
                 .push((t.predicate, t.object));
         }
     }
-    let mut scrolls: BTreeMap<Coord, String> = BTreeMap::new();
-    for (idx, subject) in order.iter().enumerate() {
-        let m = idx; // 0-based; digits spread uniquely up to 10^6 subjects
-        let coord: Coord = [
-            1, 1, 1, // library.shelf.series — the graph corpus
-            1, 1, layer, // collection.volume.book — book = layer
-            m / 10000 + 1,
-            (m / 100) % 100 + 1,
-            m % 100 + 1,
-        ];
+    let mut next_ord = (max_ord + 1) as usize;
+    for subject in &order {
+        let coord = if let Some(c) = existing.get(subject) {
+            *c
+        } else {
+            let m = next_ord;
+            next_ord += 1;
+            [
+                1, 1, 1, // library.shelf.series — the graph corpus
+                1, 1, layer, // collection.volume.book — book = layer
+                m / 10000 + 1,
+                (m / 100) % 100 + 1,
+                m % 100 + 1,
+            ]
+        };
         let mut text = format!("SUBJECT {}\n", subject);
+        // when extending a subject that already has a scroll, keep
+        // its existing lines and append the new ones
+        if existing.contains_key(subject) {
+            if let Some(old) = scrolls.get(&coord) {
+                text = old.clone();
+                if !text.ends_with('\n') {
+                    text.push('\n');
+                }
+            }
+        }
         for (p, o) in &by_subject[subject] {
             text.push_str(&format!("{} {}\n", p, o));
         }
@@ -320,7 +352,10 @@ fn main() {
             let layer: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(3);
             let nq = read_file(&args[2]);
             let n_in = nq.lines().filter(|l| parse_triple(l).is_some()).count();
-            let phext = ingest(&nq, layer);
+            // extend in place: if the output phext already exists,
+            // the new layer/subjects are added to it
+            let base = fs::read_to_string(&args[3]).unwrap_or_default();
+            let phext = ingest(&nq, layer, &base);
             let subjects = toc(&phext).len();
             fs::write(&args[3], &phext).unwrap_or_else(|e| {
                 eprintln!("cannot write {}: {}", args[3], e);

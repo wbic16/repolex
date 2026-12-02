@@ -47,3 +47,12 @@ were not decompressed for the sample; its facts come from the
 repo's own manifest and README.
 
 Copyright (c) Phext, Inc.
+
+## The minimum viable phext network
+
+The re-processing of the whole sprawl into a handful of phexts:
+ (the 5,327-repo index),  (the 47
+builders),  (the shared ontology in use),
+ (how it connects), and full graph conversions
+under . Method and measurements: [CONVERSION.md](CONVERSION.md).
+How their tooling evolved: [EVOLUTION.md](EVOLUTION.md).

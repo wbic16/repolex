@@ -352,6 +352,13 @@ fn main() {
             let layer: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(3);
             let nq = read_file(&args[2]);
             let n_in = nq.lines().filter(|l| parse_triple(l).is_some()).count();
+            if n_in == 0 {
+                eprintln!(
+                    "error: 0 triples parsed from {} — refusing to write an empty graph (check the input path; a failed gunzip upstream of the pipe is the usual cause)",
+                    args[2]
+                );
+                std::process::exit(1);
+            }
             // extend in place: if the output phext already exists,
             // the new layer/subjects are added to it
             let base = fs::read_to_string(&args[3]).unwrap_or_default();

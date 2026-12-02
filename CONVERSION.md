@@ -73,6 +73,21 @@ positions (parent links), closing much of the gzip gap.
 
 ```
 git clone git@github.com:repolex-forx/<owner>--<repo>.git
-for each layer: zcat <layer>/*.nq.gz | repolex ingest /dev/stdin graphs/<owner>--<repo>.phext <book>
-repolex export graphs/<owner>--<repo>.phext | wc -l   # == source triple count
+cd <owner>--<repo>
+G=../graphs/<owner>--<repo>.phext
+gunzip -c filetree/*.nq.gz          | repolex ingest /dev/stdin $G 2
+gunzip -c blob/*.nq.gz              | repolex ingest /dev/stdin $G 3
+gunzip -c aggregate/lsp/*.nq.gz     | repolex ingest /dev/stdin $G 4
+gunzip -c aggregate/ast/*.nq.gz     | repolex ingest /dev/stdin $G 5
+gunzip -c commit/*.nq.gz branch/*.nq.gz tag/*.nq.gz | repolex ingest /dev/stdin $G 6
+gunzip -c dep/*.nq.gz               | repolex ingest /dev/stdin $G 7
+repolex export $G | wc -l   # == source triple count
 ```
+
+Note the real layout: there is no single `aggregate.nq.gz` — the
+aggregates live at `aggregate/ast/<commit>.nq.gz`,
+`aggregate/lsp/<commit>.nq.gz`, and `aggregate/repolex/<commit>.nq.gz`
+(the last is the union of the AST+LSP+dataflow layers; ingest it
+only if you want it as its own book). The tool refuses a 0-triple
+ingest, so a mistyped path fails loudly instead of writing an
+empty phext.

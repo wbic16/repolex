@@ -104,7 +104,7 @@ UPSTREAM: https://github.com/pytest-dev/pytest
 
 In repolex-forx this edge costs a second 3.8 GiB repo download
 (pytest-dev--pytest) and a union. Here it is one line pointing
-eleven dimensions deep into the same file."""
+nine dimensions deep into the same file."""
 
 BREAKS = ["\x09", "\x08", "\x07", "\x06", "\x05", "\x04", "\x03", "\x02", "\x01"]
 

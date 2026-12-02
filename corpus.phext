@@ -23944,7 +23944,7 @@ UPSTREAM: https://github.com/pytest-dev/pytest
 
 In repolex-forx this edge costs a second 3.8 GiB repo download
 (pytest-dev--pytest) and a union. Here it is one line pointing
-eleven dimensions deep into the same file.GRAPH REPO: repolex-forx/supermodeltools--mcpbr
+nine dimensions deep into the same file.GRAPH REPO: repolex-forx/supermodeltools--mcpbr
 UPSTREAM: https://github.com/supermodeltools/mcpbr
 SIZE_KB: 116303
 CREATED: 2026-03-21

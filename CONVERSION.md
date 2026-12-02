@@ -11,7 +11,7 @@ exactly, for every converted repository.
 |---|---|
 | `corpus.phext` | the index: all 5,327 forx repos + 1,218 owners, coordinate-addressed (1,357,499 B, 6,547 scrolls) |
 | `tooling.phext` | the builders: all 47 repolex-ai repos, with history digests for the six core tools |
-| `vocabulary.phext` | the shared ontology in use: 81 distinct predicates observed across the converted graphs, with counts |
+| `vocabulary.phext` | the shared ontology in use: 80 distinct predicates observed across the converted graphs, with counts |
 | `network.phext` | the topology: how the orgs, tools, and graphs connect, with coordinates into the other phexts |
 | `graphs/supermodeltools--bigiron.phext` | full conversion, all layers (209,021 triples) |
 | `graphs/scrapy--slybot.phext` | full conversion (2,901 triples) |
@@ -47,10 +47,14 @@ positions (parent links), closing much of the gzip gap.
 
 ## Findings from the shards
 
+- **Their quad streams contain blank lines** (33 across the
+  converted layers) — harmless, but a naive `awk` count reads
+  them as an 81st "predicate"; the true distinct count is 80.
+
 - **~9 triples per AST node, always.** Across the samples, every
   node carries the same tree-sitter core set (type, label,
   grammarName, startRow, startColumn, endRow, endColumn, parent,
-  text). 16,856 nodes in three small repos produced 81 distinct
+  text). 16,856 nodes in three small repos produced 80 distinct
   predicates total. The 480 GiB is this fixed per-node tax,
   multiplied by all of open source, times full-IRI repetition.
 - **Enrichment is uneven.** bigiron has LSP and aggregate layers;

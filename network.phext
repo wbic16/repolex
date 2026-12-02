@@ -1,6 +1,6 @@
 MANIFEST
 network.phext - the minimum viable phext network for the repolex corpus: how the pieces connect, with coordinates.
-Members: corpus.phext (the 5,327-repo index), tooling.phext (the 47 builders), vocabulary.phext (81 predicates), graphs/*.phext (full conversions).
+Members: corpus.phext (the 5,327-repo index), tooling.phext (the 47 builders), vocabulary.phext (80 predicates), graphs/*.phext (full conversions).
 TOPOLOGY
 repolex-ai (47 tooling repos, tooling.phext) builds and runs repolex-forx (5,327 graph repos, corpus.phext).
 repolex-ai/repolex-forx-tools orchestrates the forx org (fork upstream -> parse -> publish graph repo).

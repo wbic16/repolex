@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repolex, re-processed — xpt.phext.io/repolex</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#111; color:#e8e8e8; font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, monospace; margin:0; line-height:1.55; }
+  main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; margin-bottom: .25rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.4rem; border-bottom: 1px solid #333; padding-bottom: .3rem; }
+  .sub { color:#9a9a9a; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+  th, td { border: 1px solid #333; padding: .45rem .6rem; text-align: left; vertical-align: top; }
+  th { background:#1b1b1b; }
+  code { background:#1b1b1b; padding: 0 .3em; border-radius: 3px; }
+  pre { background:#0b0b0b; border:1px solid #2a2a2a; padding: .8rem; overflow-x: auto; font-size: .82rem; }
+  a { color:#7cc7ff; }
+  .video { margin: 1rem 0; }
+  video { width: 100%; height: auto; background:#000; border:1px solid #2a2a2a; }
+  .foot { color:#777; font-size: .8rem; margin-top: 3rem; border-top: 1px solid #2a2a2a; padding-top: .8rem; }
+  strong.good { color:#9fe870; } strong.bad { color:#ff9d7a; }
+</style>
+</head>
+<body>
+<main>
+<h1>Repolex, re-processed</h1>
+<p class="sub">5,327 git repos · 480 GiB of RDF — as a handful of phexts. A deep dive into what repolex does, and whether phext helps it. (Spoiler: they were searching for phext.)</p>
+
+<div class="video">
+  <video controls preload="none" poster="poster.png" src="demo.mp4"></video>
+  <p class="sub">74 seconds. Every terminal output on screen is a real captured run — nothing retyped.</p>
+</div>
+
+<h2>What repolex does</h2>
+<p>Repolex is building a knowledge graph of all of open source, plus agent memory on the same substrate — "code intelligence for the rest of us." Three layers:</p>
+<ul>
+  <li><strong>Parse:</strong> tree-sitter ASTs (173 dialects) + LSP semantics + git history for 5,327 upstream projects, stored as gzipped N-Quads, one git repo per project (480.2 GiB total). Git is their database: storage, versioning, and distribution in one move.</li>
+  <li><strong>Query:</strong> <code>lexq</code> (Python, agent-facing) and <code>rlex</code> (Rust) run SPARQL over OxiGraph, unioning named graphs across repos.</li>
+  <li><strong>Memory:</strong> git-lex applies the same trick to Markdown — agent "souls," ontology seeds, squad kits — persistent, queryable memory for long-lived agents (Subtexture).</li>
+</ul>
+
+<h2>Side by side</h2>
+<table>
+<tr><th>dimension</th><th>repolex as built</th><th>the phext network</th></tr>
+<tr><td>storage unit</td><td>one git repo per project (5,327 repos)</td><td>one phext per project + one index phext for the org</td></tr>
+<tr><td>node identity</td><td>IRI + fragment smuggling coordinates: <code>#echo_54_2_54_9</code></td><td>the coordinate <em>is</em> the address: layer = book, subject = scroll</td></tr>
+<tr><td>table of contents</td><td>none natively — extra index repos</td><td>corpus.phext: 6,547 scrolls, 1.36 MB, every repo one fetch</td></tr>
+<tr><td>cross-repo edge</td><td>download the second repo (up to 19 GiB) + SPARQL union</td><td>a coordinate reference in the same file — <code>follow</code> resolves it</td></tr>
+<tr><td>project setup</td><td>clone graph repo, download, load a store</td><td><code>repolex convert &lt;project&gt;</code> — clone + all layers + fidelity proof, ~45 s for 530K triples</td></tr>
+<tr><td>query</td><td>full SPARQL: joins, paths, aggregates</td><td>PhextQL selection (scroll-granular) + pattern query — <strong class="bad">SPARQL is strictly stronger today</strong></td></tr>
+<tr><td>compression</td><td>gzip: bigiron's shards ≈ 3.0 MB</td><td>30.6 MB phext (<strong class="good">2.46× smaller than raw quads</strong>, larger than gz — ratio traded for addressability)</td></tr>
+<tr><td>parsing</td><td>tree-sitter + LSP (theirs)</td><td>identical input — phext starts where their parser ends</td></tr>
+</table>
+
+<h2>Where phext helps</h2>
+<ul>
+  <li><strong>The index.</strong> 5,327 repos have no native TOC; corpus.phext is the TOC, every entry addressable.</li>
+  <li><strong>Identity.</strong> Their fragments already encode coordinates in strings. Phext makes position the address itself — subject stated once per scroll is where the 2.46× over raw quads comes from.</li>
+  <li><strong>Edges.</strong> <code>repolex follow corpus.phext 1.1.1/347.2.1/2.1.1</code> walks bigiron's dependency scroll to pytest's record in one step.</li>
+  <li><strong>Setup + hosting.</strong> One command converts a project; the result serves whole under the reference phext tools — phext-edit: 46,283 of 46,283 scrolls, deep coordinates included; SQ: 283 of 283.</li>
+</ul>
+
+<h2>Where it doesn't (yet)</h2>
+<ul>
+  <li><strong>SPARQL.</strong> Call-graph traversal and joins are real work rlex does today. The honest architecture is phext underneath, their query engine on top.</li>
+  <li><strong>Compression.</strong> gzip's ~10× is real; localizing the IRIs still repeated in object positions would close much of the gap. Not built.</li>
+  <li><strong>Enrichment gaps are theirs either way</strong> — two of three sampled repos ship empty LSP shards; phext's <code>analyze</code> makes the gaps visible, it doesn't fill them.</li>
+</ul>
+
+<h2>The format finding</h2>
+<p>The first version of our own toolchain wrote phext dimension breaks as <code>\x09..\x01</code>. The real libphext breaks are <code>\x01, \x1F, \x1E, \x1D, \x1C, \x1A, \x19, \x18, \x17</code>. Every self-consistent test passed — the same wrong table wrote and read the files — while the ecosystem tools reported the truth (SQ "serving 100 scrolls," phext-tool counting shifted coordinates). Everything was rebuilt with the correct breaks and re-verified against the reference tools: phext-tool 283 = 283 and 6,547 = 6,547, exact content at real coordinates. The lesson is the deepest one in the dive: <strong>a phext artifact is only phext when the reference implementation reads it as such. Self-consistency is not interop.</strong></p>
+
+<h2>Verdict</h2>
+<p>Repolex is searching for a coordinate-addressed substrate and paying for its absence in index repos, fragment-encoded positions, and per-triple IRI repetition. Phext supplies that substrate — measurably, on their own data — while their parser and SPARQL engine remain the stronger halves of their stack. The network is the proof: their whole sprawl, re-processed into eight phexts, queryable by selection, walkable by coordinate, readable by the reference phext tools.</p>
+
+<p class="foot">Full analysis: <a href="https://github.com/wbic16/repolex/blob/exo/SIDE-BY-SIDE.md">SIDE-BY-SIDE.md</a> · Tool + network: <a href="https://github.com/wbic16/repolex">github.com/wbic16/repolex</a> · Prepared EE 2076 · © Phext, Inc.</p>
+</main>
+</body>
+</html>

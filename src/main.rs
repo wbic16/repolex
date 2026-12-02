@@ -332,6 +332,9 @@ fn usage() -> ! {
          USAGE:\n\
          \trepolex convert <forx-repo-name | path> [out.phext]  (one command: clone + ingest all layers + verify)\n\
          \trepolex serve <file.phext> [port]  (host the whole graph over HTTP: /select /toc /query)\n\
+         \trepolex analyze <file.phext>  (PhextQL analyze: extent map + format census)\n\
+         \trepolex select <file.phext> <extent> [--out <sel.phext>]  (PhextQL select: book=N, chapter=N, coord=.., p=<iri>, o=<value>, s=<text>)\n\
+         \trepolex follow <file.phext> <coord>  (PhextQL cross-scroll fetch: follow a graphs/*.phext + coordinate reference)\n\
          \trepolex ingest <in.nq> <out.phext> [layer]\n\
          \trepolex query  <file.phext> [subject] [predicate] [object]\n\
          \trepolex export <file.phext>\n\
@@ -604,6 +607,201 @@ fn serve(path: &str, port: u16) -> Result<(), String> {
     Ok(())
 }
 
+/// PhextQL `analyze`: the extent map of a graph phext — its format
+/// census and addressable extents, before any selection is made.
+/// (PhextQL's front door: a unified grammar of every text format,
+/// unified by selection; analyze returns probable format, extents,
+/// and hazards for a source.)
+fn analyze(path: &str) -> Result<(), String> {
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let scrolls = toc(&text);
+    let triples = read_triples(&text);
+    // per-book extents (book = layer in a graph phext)
+    let mut books: BTreeMap<usize, (usize, Coord, Coord)> = BTreeMap::new();
+    for (coord, _) in &scrolls {
+        let e = books
+            .entry(coord[5])
+            .or_insert((0, *coord, *coord));
+        e.0 += 1;
+        if *coord < e.1 {
+            e.1 = *coord;
+        }
+        if *coord > e.2 {
+            e.2 = *coord;
+        }
+    }
+    let mut preds: BTreeMap<String, usize> = BTreeMap::new();
+    for t in &triples {
+        *preds.entry(t.predicate.clone()).or_default() += 1;
+    }
+    let mut preds: Vec<(String, usize)> = preds.into_iter().collect();
+    preds.sort_by(|a, b| b.1.cmp(&a.1));
+    println!("ANALYZE {}", path);
+    println!("format: repolex graph phext (N-Quads subjects as scrolls)");
+    println!("bytes: {}", text.len());
+    println!("scrolls (subjects): {}", scrolls.len());
+    println!("triples: {}", triples.len());
+    println!("distinct predicates: {}", preds.len());
+    println!("extents by book (layer):");
+    for (book, (n, lo, hi)) in &books {
+        println!(
+            "  book {}: {} scrolls, {} .. {}",
+            book,
+            n,
+            fmt_coord(lo),
+            fmt_coord(hi)
+        );
+    }
+    println!("top predicates:");
+    for (p, n) in preds.iter().take(10) {
+        println!("  {} {}", n, p);
+    }
+    Ok(())
+}
+
+/// One selection criterion from a PhextQL extent expression.
+fn extent_match(coord: &Coord, scroll: &str, extent: &str) -> bool {
+    // extent is a comma list of: book=N | chapter=N | coord=<prefix with - wildcards> | p=<iri> | o=<text> | s=<text>
+    for crit in extent.split(',') {
+        let crit = crit.trim();
+        if crit.is_empty() {
+            continue;
+        }
+        if let Some(v) = crit.strip_prefix("book=") {
+            if coord[5] != v.parse().unwrap_or(usize::MAX) {
+                return false;
+            }
+        } else if let Some(v) = crit.strip_prefix("chapter=") {
+            if coord[6] != v.parse().unwrap_or(usize::MAX) {
+                return false;
+            }
+        } else if let Some(v) = crit.strip_prefix("coord=") {
+            // prefix match on the coordinate string, '-' = any segment
+            let want: Vec<&str> = v.split(&['.', '/'][..]).collect();
+            let flat: Vec<usize> = coord.to_vec();
+            for (i, w) in want.iter().enumerate() {
+                if *w != "-" && flat.get(i).map_or(true, |g| g.to_string() != *w) {
+                    return false;
+                }
+            }
+        } else if crit.starts_with("p=") || crit.starts_with("o=") || crit.starts_with("s=") {
+            // triple-level criteria are evaluated by the caller via
+            // scroll content lines
+            let (kind, v) = crit.split_at(2);
+            let hit = scroll.lines().any(|line| {
+                if kind == "p=" {
+                    line.starts_with(&format!("{} ", v)) || line == v
+                } else if kind == "s=" {
+                    line.starts_with(&format!("SUBJECT {}", v))
+                } else {
+                    line.split_once(' ').map_or(false, |(_, obj)| obj == v)
+                }
+            });
+            if !hit {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// PhextQL `select <extent> from <source>`: unified by selection.
+/// View mode prints the selection with provenance; inscription
+/// mode (`--out`) writes it as a phext whose book 9 carries the
+/// standoff provenance scroll — the base scrolls are never modified.
+fn select(path: &str, extent: &str, out: Option<&String>) -> Result<(), String> {
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let mut chosen: BTreeMap<Coord, String> = BTreeMap::new();
+    for (coord, scroll) in toc(&text) {
+        if extent_match(&coord, &scroll, extent) {
+            chosen.insert(coord, scroll);
+        }
+    }
+    match out {
+        None => {
+            println!(
+                "# select {} from {} — {} scrolls (view; provenance: this source, unmodified)",
+                extent,
+                path,
+                chosen.len()
+            );
+            for (coord, scroll) in &chosen {
+                println!("--- {}", fmt_coord(coord));
+                print!("{}", scroll);
+                if !scroll.ends_with('\n') {
+                    println!();
+                }
+            }
+            Ok(())
+        }
+        Some(out_path) => {
+            let mut scrolls = chosen.clone();
+            let prov_coord: Coord = [1, 1, 1, 1, 1, 9, 1, 1, 1];
+            scrolls.insert(
+                prov_coord,
+                format!(
+                    "STANDOFF provenance (PhextQL layer 2 — the base scrolls are untouched)\nsource: {}\nextent: {}\nselected: {} scrolls\nmode: inscription\n",
+                    path,
+                    extent,
+                    chosen.len()
+                ),
+            );
+            fs::write(out_path, build(&scrolls)).map_err(|e| e.to_string())?;
+            println!(
+                "inscribed {} scrolls + standoff provenance at {} -> {}",
+                chosen.len(),
+                fmt_coord(&prov_coord),
+                out_path
+            );
+            Ok(())
+        }
+    }
+}
+
+/// PhextQL cross-scroll fetch primitive: read a scroll, follow the
+/// phext reference + coordinate it carries, fetch the target.
+fn follow(path: &str, coord_s: &str) -> Result<(), String> {
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let coord = parse_coord(coord_s).ok_or("bad coordinate")?;
+    let scroll = toc(&text)
+        .into_iter()
+        .find(|(c, _)| *c == coord)
+        .map(|(_, s)| s)
+        .ok_or("no scroll at coordinate")?;
+    println!("--- {} @ {}\n{}", path, coord_s, scroll);
+    // find a graphs/<name>.phext reference and a coordinate token
+    let mut target_file: Option<String> = None;
+    let mut target_coord: Option<String> = None;
+    for tok in scroll.split_whitespace() {
+        let tok = tok.trim_matches(|c| c == '|' || c == ',' || c == '(' || c == ')');
+        if tok.starts_with("graphs/") && tok.ends_with(".phext") {
+            target_file = Some(tok.to_string());
+        }
+        if tok.chars().filter(|c| *c == '.').count() == 6
+            && tok.chars().filter(|c| *c == '/').count() == 2
+            && parse_coord(tok).is_some()
+            && tok != coord_s
+        {
+            target_coord = Some(tok.to_string());
+        }
+    }
+    // a coordinate reference with no file token resolves in-file
+    let target_file = target_file.or_else(|| target_coord.as_ref().map(|_| path.to_string()));
+    if let (Some(f), Some(c)) = (target_file, target_coord) {
+        let t2 = fs::read_to_string(&f).map_err(|e| format!("follow: {}", e))?;
+        let cc = parse_coord(&c).unwrap();
+        let s2 = toc(&t2)
+            .into_iter()
+            .find(|(x, _)| *x == cc)
+            .map(|(_, s)| s)
+            .ok_or("follow: no scroll at target coordinate")?;
+        println!("--- follow -> {} @ {}\n{}", f, c, s2);
+    } else {
+        println!("(no followable graphs/*.phext + coordinate reference in this scroll)");
+    }
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
@@ -626,6 +824,38 @@ fn main() {
             let port: u16 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(19002);
             if let Err(e) = serve(&args[2], port) {
                 eprintln!("serve: {}", e);
+                exit(1);
+            }
+        }
+        "analyze" => {
+            if args.len() < 3 {
+                usage();
+            }
+            if let Err(e) = analyze(&args[2]) {
+                eprintln!("analyze: {}", e);
+                exit(1);
+            }
+        }
+        "select" => {
+            // repolex select <file.phext> <extent> [--out <selection.phext>]
+            if args.len() < 4 {
+                usage();
+            }
+            let out = args
+                .iter()
+                .position(|a| a == "--out")
+                .and_then(|i| args.get(i + 1));
+            if let Err(e) = select(&args[2], &args[3], out) {
+                eprintln!("select: {}", e);
+                exit(1);
+            }
+        }
+        "follow" => {
+            if args.len() < 4 {
+                usage();
+            }
+            if let Err(e) = follow(&args[2], &args[3]) {
+                eprintln!("follow: {}", e);
                 exit(1);
             }
         }

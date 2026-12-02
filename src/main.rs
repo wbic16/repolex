@@ -324,6 +324,7 @@ fn usage() -> ! {
         "repolex — one repo for the whole repolex-forx workload\n\n\
          USAGE:\n\
          \trepolex convert <forx-repo-name | path> [out.phext]  (one command: clone + ingest all layers + verify)\n\
+         \trepolex serve <file.phext> [port]  (host the whole graph over HTTP: /select /toc /query)\n\
          \trepolex ingest <in.nq> <out.phext> [layer]\n\
          \trepolex query  <file.phext> [subject] [predicate] [object]\n\
          \trepolex export <file.phext>\n\
@@ -452,6 +453,149 @@ fn convert(target: &str, out_arg: Option<&String>) -> Result<(), String> {
     }
 }
 
+/// Minimal percent-decoding for query strings.
+fn urldecode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            b'%' if i + 2 < b.len() => {
+                let h = std::str::from_utf8(&b[i + 1..i + 3]).unwrap_or("");
+                if let Ok(v) = u8::from_str_radix(h, 16) {
+                    out.push(v);
+                    i += 3;
+                } else {
+                    out.push(b[i]);
+                    i += 1;
+                }
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            c => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Host a graph phext over HTTP: the whole file, every scroll.
+///   GET /                 index + endpoints
+///   GET /select?c=<coord> one scroll
+///   GET /toc              every coordinate, one per line
+///   GET /query?s=&p=&o=   pattern query ('-' or empty = any)
+fn serve(path: &str, port: u16) -> Result<(), String> {
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::net::TcpListener;
+    let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let scroll_count = toc(&text).len();
+    let listener = TcpListener::bind(("0.0.0.0", port)).map_err(|e| e.to_string())?;
+    println!(
+        "repolex serve: {} ({} scrolls) on http://0.0.0.0:{}",
+        path, scroll_count, port
+    );
+    for stream in listener.incoming() {
+        let mut stream = match stream {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        let text = text.clone();
+        std::thread::spawn(move || {
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut line = String::new();
+            if reader.read_line(&mut line).is_err() {
+                return;
+            }
+            // drain headers
+            let mut h = String::new();
+            loop {
+                h.clear();
+                match reader.read_line(&mut h) {
+                    Ok(0) => break,
+                    Ok(_) if h == "\r\n" || h == "\n" => break,
+                    Ok(_) => {}
+                    Err(_) => break,
+                }
+            }
+            let mut parts = line.split_whitespace();
+            let _method = parts.next().unwrap_or("");
+            let target = parts.next().unwrap_or("/").to_string();
+            let (route, qs) = match target.split_once('?') {
+                Some((r, q)) => (r.to_string(), q.to_string()),
+                None => (target.clone(), String::new()),
+            };
+            let param = |k: &str| -> Option<String> {
+                for pair in qs.split('&') {
+                    if let Some((kk, vv)) = pair.split_once('=') {
+                        if kk == k {
+                            return Some(urldecode(vv));
+                        }
+                    }
+                }
+                None
+            };
+            let (status, ctype, body) = match route.as_str() {
+                "/" => (
+                    "200 OK",
+                    "text/html",
+                    format!(
+                        "<!doctype html><meta charset=utf-8><title>repolex serve</title><body style='background:#111;color:#ddd;font-family:monospace'><h1>{}</h1><p>{} scrolls</p><ul><li>GET /select?c=1.1.1/1.1.1/1.1.1</li><li>GET /toc</li><li>GET /query?s=-&p=-&o=-</li></ul></body>",
+                        path, scroll_count
+                    ),
+                ),
+                "/select" => {
+                    let c = param("c").unwrap_or_default();
+                    match parse_coord(&c).and_then(|coord| {
+                        toc(&text).into_iter().find(|(cc, _)| *cc == coord).map(|(_, s)| s)
+                    }) {
+                        Some(s) => ("200 OK", "text/plain", s),
+                        None => ("404 Not Found", "text/plain", format!("no scroll at {}", c)),
+                    }
+                }
+                "/toc" => {
+                    let mut out = String::new();
+                    for (coord, _) in toc(&text) {
+                        out.push_str(&fmt_coord(&coord));
+                        out.push('\n');
+                    }
+                    ("200 OK", "text/plain", out)
+                }
+                "/query" => {
+                    let f = |k: &str| param(k).filter(|v| !v.is_empty() && v != "-");
+                    let (s, p, o) = (f("s"), f("p"), f("o"));
+                    let mut out = String::new();
+                    for t in read_triples(&text) {
+                        if s.as_deref().map_or(true, |v| t.subject == v)
+                            && p.as_deref().map_or(true, |v| t.predicate == v)
+                            && o.as_deref().map_or(true, |v| t.object == v)
+                        {
+                            out.push_str(&format!("{} {} {} .\n", t.subject, t.predicate, t.object));
+                        }
+                    }
+                    ("200 OK", "text/plain", out)
+                }
+                _ => ("404 Not Found", "text/plain", "not found".to_string()),
+            };
+            let resp = format!(
+                "HTTP/1.1 {}\r\ncontent-type: {}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                status,
+                ctype,
+                body.len(),
+                body
+            );
+            let _ = stream.write_all(resp.as_bytes());
+            let _ = stream.flush();
+            let mut sink = [0u8; 0];
+            let _ = stream.read(&mut sink);
+        });
+    }
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
@@ -464,6 +608,16 @@ fn main() {
             }
             if let Err(e) = convert(&args[2], args.get(3)) {
                 eprintln!("convert: {}", e);
+                exit(1);
+            }
+        }
+        "serve" => {
+            if args.len() < 3 {
+                usage();
+            }
+            let port: u16 = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(19002);
+            if let Err(e) = serve(&args[2], port) {
+                eprintln!("serve: {}", e);
                 exit(1);
             }
         }

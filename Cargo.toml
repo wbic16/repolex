@@ -1,0 +1,9 @@
+[package]
+name = "repolex"
+version = "0.1.0"
+edition = "2021"
+description = "The repolex-forx workload reformed into one repository: RDF code graphs stored as phext coordinates, not as one GitHub repo per project."
+license = "MIT"
+publish = false
+
+[dependencies]

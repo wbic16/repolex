@@ -1,0 +1,389 @@
+//! repolex — the repolex-forx workload, reformed into one repository.
+//!
+//! repolex-forx stores one GitHub repository per parsed upstream
+//! project (5,327 repos): each holds gzipped N-Quads shards of that
+//! project's RDF code graph. The unit of storage is a repo because
+//! git is their distribution mechanism.
+//!
+//! Here the unit of storage is a coordinate. This tool stores the
+//! same graphs in phext files — one file can hold the whole corpus —
+//! and answers the same core questions lexq answers: fetch one
+//! subject's triples, pattern-match across the graph, get the data
+//! back out as N-Triples, losslessly.
+//!
+//! Phext addressing follows libphext semantics (the reference
+//! implementation is wbic16/libphext-rs): a coordinate is nine
+//! dimensions — library.shelf.series / collection.volume.book /
+//! chapter.section.scroll — and the text is nested splits on the
+//! break bytes \x09..\x01, highest dimension outermost.
+//!
+//! Zero dependencies. The format is the database.
+
+use std::collections::BTreeMap;
+use std::env;
+use std::fs;
+use std::process::exit;
+
+// ---------------------------------------------------------------- phext core
+
+const BREAKS: [char; 9] = [
+    '\u{9}', '\u{8}', '\u{7}', '\u{6}', '\u{5}', '\u{4}', '\u{3}', '\u{2}', '\u{1}',
+];
+
+type Coord = [usize; 9];
+
+fn fmt_coord(c: &Coord) -> String {
+    format!(
+        "{}.{}.{}/{}.{}.{}/{}.{}.{}",
+        c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]
+    )
+}
+
+fn parse_coord(s: &str) -> Option<Coord> {
+    let mut out = [0usize; 9];
+    let groups: Vec<&str> = s.split('/').collect();
+    if groups.len() != 3 {
+        return None;
+    }
+    for (g, grp) in groups.iter().enumerate() {
+        let parts: Vec<&str> = grp.split('.').collect();
+        if parts.len() != 3 {
+            return None;
+        }
+        for (i, p) in parts.iter().enumerate() {
+            out[g * 3 + i] = p.parse().ok()?;
+            if out[g * 3 + i] == 0 {
+                return None;
+            }
+        }
+    }
+    Some(out)
+}
+
+/// Fetch the scroll at `coord` (libphext nested-split semantics).
+fn fetch(text: &str, coord: &Coord) -> String {
+    let mut node = text;
+    for (i, &dim) in coord.iter().enumerate() {
+        let parts: Vec<&str> = node.split(BREAKS[i]).collect();
+        node = if dim - 1 < parts.len() { parts[dim - 1] } else { "" };
+    }
+    node.to_string()
+}
+
+/// Enumerate all non-empty scrolls with their coordinates.
+fn toc(text: &str) -> Vec<(Coord, String)> {
+    fn walk(node: &str, depth: usize, coord: &mut Coord, out: &mut Vec<(Coord, String)>) {
+        if depth == 9 {
+            if !node.trim().is_empty() {
+                out.push((*coord, node.to_string()));
+            }
+            return;
+        }
+        for (i, part) in node.split(BREAKS[depth]).enumerate() {
+            coord[depth] = i + 1;
+            walk(part, depth + 1, coord, out);
+        }
+    }
+    let mut out = Vec::new();
+    walk(text, 0, &mut [1; 9], &mut out);
+    out
+}
+
+/// Serialize a coordinate->scroll map back into phext text.
+fn build(scrolls: &BTreeMap<Coord, String>) -> String {
+    // nested tree of maps; leaves are scroll text
+    #[derive(Default)]
+    struct Node {
+        kids: BTreeMap<usize, Node>,
+        leaf: Option<String>,
+    }
+    let mut root = Node::default();
+    for (coord, text) in scrolls {
+        let mut node = &mut root;
+        for &dim in &coord[..8] {
+            node = node.kids.entry(dim).or_default();
+        }
+        let leaf = node.kids.entry(coord[8]).or_default();
+        leaf.leaf = Some(text.clone());
+    }
+    fn emit(node: &Node, depth: usize) -> String {
+        if let Some(t) = &node.leaf {
+            return t.clone();
+        }
+        if node.kids.is_empty() {
+            return String::new();
+        }
+        let max = *node.kids.keys().max().unwrap();
+        let parts: Vec<String> = (1..=max)
+            .map(|i| node.kids.get(&i).map(|k| emit(k, depth + 1)).unwrap_or_default())
+            .collect();
+        parts.join(&BREAKS[depth].to_string())
+    }
+    emit(&root, 0)
+}
+
+// ---------------------------------------------------------------- triples
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Triple {
+    subject: String,
+    predicate: String,
+    object: String,
+}
+
+/// Parse one N-Triples / N-Quads line. Subjects and predicates are
+/// `<iri>` or bare tokens; objects may be `<iri>`, `"literal"`, or a
+/// bare token; an optional 4th term (graph) is accepted and dropped
+/// (the layer is carried by the phext book dimension instead).
+/// Returns None for comments/blank lines. This is a scanner for the
+/// well-formed subset repolex-forx emits, not a full RDF parser.
+fn parse_triple(line: &str) -> Option<Triple> {
+    let line = line.trim();
+    if line.is_empty() || line.starts_with('#') {
+        return None;
+    }
+    let mut terms: Vec<String> = Vec::new();
+    let bytes = line.as_bytes();
+    let mut i = 0;
+    while terms.len() < 3 && i < bytes.len() {
+        // skip spaces
+        while i < bytes.len() && bytes[i] == b' ' {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            break;
+        }
+        if bytes[i] == b'<' {
+            let start = i;
+            while i < bytes.len() && bytes[i] != b'>' {
+                i += 1;
+            }
+            i = (i + 1).min(bytes.len());
+            terms.push(line[start..i].to_string());
+        } else if bytes[i] == b'"' {
+            let start = i;
+            i += 1;
+            while i < bytes.len() {
+                if bytes[i] == b'\\' {
+                    i += 2;
+                    continue;
+                }
+                if bytes[i] == b'"' {
+                    i += 1;
+                    break;
+                }
+                i += 1;
+            }
+            // datatype / lang suffix rides along with the literal
+            while i < bytes.len() && bytes[i] != b' ' {
+                if bytes[i] == b'^' && i + 1 < bytes.len() && bytes[i + 1] == b'^' {
+                    i += 2;
+                    if i < bytes.len() && bytes[i] == b'<' {
+                        while i < bytes.len() && bytes[i] != b'>' {
+                            i += 1;
+                        }
+                        i = (i + 1).min(bytes.len());
+                    }
+                    break;
+                }
+                i += 1;
+            }
+            terms.push(line[start..i].to_string());
+        } else {
+            let start = i;
+            while i < bytes.len() && bytes[i] != b' ' {
+                i += 1;
+            }
+            terms.push(line[start..i].to_string());
+        }
+    }
+    if terms.len() == 3 {
+        Some(Triple {
+            subject: terms[0].clone(),
+            predicate: terms[1].clone(),
+            object: terms[2].clone(),
+        })
+    } else {
+        None
+    }
+}
+
+// ------------------------------------------------------- graph phext layout
+//
+// A graph phext for one upstream repo:
+//   book (dim 6) = layer: 1 manifest, 2 filetree, 3 blob/AST,
+//                  4 LSP, 5 aggregate, 6 commit/branch/tag, 7 dep
+//   chapter.section.scroll (dims 7..9) = subject ordinal, assigned
+//                  in first-seen order within the layer.
+// A subject scroll reads:
+//   SUBJECT <iri>
+//   <predicate> <object>
+//   ...
+// One subject, one scroll, one address — the phext form of a
+// content-addressed shard, without the shard file or the repo.
+
+fn ingest(nq_text: &str, layer: usize) -> String {
+    let mut by_subject: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut order: Vec<String> = Vec::new();
+    for line in nq_text.lines() {
+        if let Some(t) = parse_triple(line) {
+            if !by_subject.contains_key(&t.subject) {
+                order.push(t.subject.clone());
+            }
+            by_subject
+                .entry(t.subject)
+                .or_default()
+                .push((t.predicate, t.object));
+        }
+    }
+    let mut scrolls: BTreeMap<Coord, String> = BTreeMap::new();
+    for (idx, subject) in order.iter().enumerate() {
+        let m = idx; // 0-based; digits spread uniquely up to 10^6 subjects
+        let coord: Coord = [
+            1, 1, 1, // library.shelf.series — the graph corpus
+            1, 1, layer, // collection.volume.book — book = layer
+            m / 10000 + 1,
+            (m / 100) % 100 + 1,
+            m % 100 + 1,
+        ];
+        let mut text = format!("SUBJECT {}\n", subject);
+        for (p, o) in &by_subject[subject] {
+            text.push_str(&format!("{} {}\n", p, o));
+        }
+        scrolls.insert(coord, text);
+    }
+    build(&scrolls)
+}
+
+/// Read every triple stored in a graph phext.
+fn read_triples(text: &str) -> Vec<Triple> {
+    let mut out = Vec::new();
+    for (_coord, scroll) in toc(text) {
+        let mut lines = scroll.lines();
+        let subject = match lines.next() {
+            Some(l) if l.starts_with("SUBJECT ") => l["SUBJECT ".len()..].to_string(),
+            _ => continue,
+        };
+        for line in lines {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            // predicate is the first term; object is the rest
+            if let Some(t) = parse_triple(&format!("{} {}", subject, line)) {
+                out.push(t);
+            } else if let Some(sp) = line.find(' ') {
+                out.push(Triple {
+                    subject: subject.clone(),
+                    predicate: line[..sp].to_string(),
+                    object: line[sp + 1..].to_string(),
+                });
+            }
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------- commands
+
+fn usage() -> ! {
+    eprintln!(
+        "repolex — one repo for the whole repolex-forx workload\n\n\
+         USAGE:\n\
+         \trepolex ingest <in.nq> <out.phext> [layer]\n\
+         \trepolex query  <file.phext> [subject] [predicate] [object]\n\
+         \trepolex export <file.phext>\n\
+         \trepolex fetch  <file.phext> <coord>\n\
+         \trepolex toc    <file.phext>\n\n\
+         query terms are exact matches; '-' or omitted means any."
+    );
+    exit(2)
+}
+
+fn read_file(path: &str) -> String {
+    fs::read_to_string(path).unwrap_or_else(|e| {
+        eprintln!("cannot read {}: {}", path, e);
+        exit(1)
+    })
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        usage();
+    }
+    match args[1].as_str() {
+        "ingest" => {
+            if args.len() < 4 {
+                usage();
+            }
+            let layer: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(3);
+            let nq = read_file(&args[2]);
+            let n_in = nq.lines().filter(|l| parse_triple(l).is_some()).count();
+            let phext = ingest(&nq, layer);
+            let subjects = toc(&phext).len();
+            fs::write(&args[3], &phext).unwrap_or_else(|e| {
+                eprintln!("cannot write {}: {}", args[3], e);
+                exit(1)
+            });
+            println!(
+                "ingested {} triples, {} subjects -> {} ({} bytes)",
+                n_in,
+                subjects,
+                args[3],
+                phext.len()
+            );
+        }
+        "query" => {
+            if args.len() < 3 {
+                usage();
+            }
+            let text = read_file(&args[2]);
+            let pat: Vec<Option<String>> = (0..3)
+                .map(|i| args.get(3 + i).filter(|s| *s != "-").cloned())
+                .collect();
+            let mut n = 0;
+            for t in read_triples(&text) {
+                if pat[0].as_deref().map_or(true, |p| p == t.subject)
+                    && pat[1].as_deref().map_or(true, |p| p == t.predicate)
+                    && pat[2].as_deref().map_or(true, |p| p == t.object)
+                {
+                    println!("{} {} {} .", t.subject, t.predicate, t.object);
+                    n += 1;
+                }
+            }
+            eprintln!("({} triples)", n);
+        }
+        "export" => {
+            if args.len() < 3 {
+                usage();
+            }
+            let text = read_file(&args[2]);
+            for t in read_triples(&text) {
+                println!("{} {} {} .", t.subject, t.predicate, t.object);
+            }
+        }
+        "fetch" => {
+            if args.len() < 4 {
+                usage();
+            }
+            let text = read_file(&args[2]);
+            let coord = parse_coord(&args[3]).unwrap_or_else(|| {
+                eprintln!("bad coordinate: {}", args[3]);
+                exit(1)
+            });
+            print!("{}", fetch(&text, &coord));
+        }
+        "toc" => {
+            if args.len() < 3 {
+                usage();
+            }
+            let text = read_file(&args[2]);
+            for (coord, scroll) in toc(&text) {
+                let title = scroll.lines().next().unwrap_or("");
+                println!("{}\t{}", fmt_coord(&coord), title);
+            }
+        }
+        _ => usage(),
+    }
+}

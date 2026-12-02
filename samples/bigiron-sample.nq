@@ -1,0 +1,15 @@
+# Sample N-Quads for the ingest/query/export path, hand-built from
+# facts in supermodeltools--bigiron's own manifest.json and README
+# (read 2026-12-01). The repo's real shards are .nq.gz; they were
+# not decompressed for this sample. Layer: aggregate (book 5) —
+# ingest with: repolex ingest samples/bigiron-sample.nq out.phext 5
+<https://github.com/supermodeltools/bigiron> <http://repolex.ai/ns#graphRepo> <https://github.com/repolex-forx/supermodeltools--bigiron> .
+<https://github.com/supermodeltools/bigiron> <http://repolex.ai/ns#parsedCommit> <urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> .
+<https://github.com/supermodeltools/bigiron> <http://repolex.ai/ns#parsedAt> "2026-03-19T21:51:56.813404+00:00" .
+<https://github.com/supermodeltools/bigiron> <http://repolex.ai/ns#dependsOn> <https://github.com/pytest-dev/pytest> .
+<urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> <http://repolex.ai/ns#astGraph> <file:aggregate/ast/fb33f8e91e9d12f4e063f703846c71638af0c5c5.nq.gz> .
+<urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> <http://repolex.ai/ns#lspGraph> <file:aggregate/lsp/fb33f8e91e9d12f4e063f703846c71638af0c5c5.nq.gz> .
+<urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> <http://repolex.ai/ns#combinedGraph> <file:aggregate/repolex/fb33f8e91e9d12f4e063f703846c71638af0c5c5.nq.gz> .
+<urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> <http://repolex.ai/ns#filetree> <file:filetree/fb33f8e91e9d12f4e063f703846c71638af0c5c5.nq.gz> .
+<urn:sha1:fb33f8e91e9d12f4e063f703846c71638af0c5c5> <http://repolex.ai/ns#depGraph> <file:dep/fb33f8e91e9d12f4e063f703846c71638af0c5c5.nq.gz> .
+<https://github.com/pytest-dev/pytest> <http://repolex.ai/ns#packageName> "pytest" .

@@ -22,6 +22,7 @@
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::exit;
 
 // ---------------------------------------------------------------- phext core
@@ -322,6 +323,7 @@ fn usage() -> ! {
     eprintln!(
         "repolex — one repo for the whole repolex-forx workload\n\n\
          USAGE:\n\
+         \trepolex convert <forx-repo-name | path> [out.phext]  (one command: clone + ingest all layers + verify)\n\
          \trepolex ingest <in.nq> <out.phext> [layer]\n\
          \trepolex query  <file.phext> [subject] [predicate] [object]\n\
          \trepolex export <file.phext>\n\
@@ -339,12 +341,132 @@ fn read_file(path: &str) -> String {
     })
 }
 
+/// All `.nq.gz` shards under a directory (non-recursive), sorted.
+fn shards(dir: &Path) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    if let Ok(rd) = fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.to_string_lossy().ends_with(".nq.gz") {
+                out.push(p);
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// Decompress one shard with the system gzip (no crate dependency).
+fn gunzip(path: &Path) -> String {
+    let output = std::process::Command::new("gzip")
+        .args(["-dc", &path.to_string_lossy()])
+        .output()
+        .expect("gzip failed to start");
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+/// One-command project setup: take a repolex-forx repo (a name like
+/// `psf--requests`, cloned shallow from the org, or a local path) and
+/// produce its verified graph phext — every layer, one file.
+fn convert(target: &str, out_arg: Option<&String>) -> Result<(), String> {
+    let (name, dir) = if Path::new(target).is_dir() {
+        let n = Path::new(target)
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| target.to_string());
+        (n, PathBuf::from(target))
+    } else {
+        let dir = PathBuf::from(format!("/tmp/repolex-convert/{}", target));
+        if !dir.is_dir() {
+            fs::create_dir_all(dir.parent().unwrap()).map_err(|e| e.to_string())?;
+            let url = format!("git@github.com:repolex-forx/{}.git", target);
+            println!("cloning {} (shallow) ...", url);
+            let st = std::process::Command::new("git")
+                .args(["clone", "--quiet", "--depth", "1", &url, &dir.to_string_lossy()])
+                .status()
+                .map_err(|e| e.to_string())?;
+            if !st.success() {
+                return Err(format!("git clone failed for {}", url));
+            }
+        }
+        (target.to_string(), dir)
+    };
+    let out = out_arg
+        .cloned()
+        .unwrap_or_else(|| format!("graphs/{}.phext", name));
+    if let Some(parent) = Path::new(&out).parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+    }
+    // (layer label, book, shard dirs) — the repolex aggregate is a
+    // derived union of AST+LSP+dataflow, so it is not ingested.
+    let layers: Vec<(&str, usize, Vec<PathBuf>)> = vec![
+        ("filetree", 2, vec![dir.join("filetree")]),
+        ("blob", 3, vec![dir.join("blob")]),
+        ("lsp", 4, vec![dir.join("aggregate/lsp")]),
+        ("ast", 5, vec![dir.join("aggregate/ast")]),
+        (
+            "meta",
+            6,
+            vec![dir.join("commit"), dir.join("branch"), dir.join("tag")],
+        ),
+        ("dep", 7, vec![dir.join("dep")]),
+    ];
+    let _ = fs::remove_file(&out);
+    let mut total: usize = 0;
+    for (label, book, dirs) in &layers {
+        let files: Vec<PathBuf> = dirs.iter().flat_map(|d| shards(d)).collect();
+        if files.is_empty() {
+            println!("  layer {} (book {}): no shards", label, book);
+            continue;
+        }
+        let mut layer_triples = 0usize;
+        for f in &files {
+            let text = gunzip(f);
+            layer_triples += text.lines().filter(|l| parse_triple(l).is_some()).count();
+            let base = fs::read_to_string(&out).unwrap_or_default();
+            let phext = ingest(&text, *book, &base);
+            fs::write(&out, &phext).map_err(|e| e.to_string())?;
+        }
+        println!(
+            "  layer {} (book {}): {} shards, {} triples",
+            label,
+            book,
+            files.len(),
+            layer_triples
+        );
+        total += layer_triples;
+    }
+    if total == 0 {
+        return Err("0 triples in every layer — not a repolex-forx repo?".into());
+    }
+    let written = fs::read_to_string(&out).map_err(|e| e.to_string())?;
+    let exported = read_triples(&written).len();
+    println!("{}: {} triples -> {} ({} bytes)", name, total, out, written.len());
+    if exported == total {
+        println!("verified: export count == source count ({})", exported);
+        Ok(())
+    } else {
+        Err(format!("FIDELITY FAILURE: {} in, {} out", total, exported))
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         usage();
     }
     match args[1].as_str() {
+        "convert" => {
+            if args.len() < 3 {
+                usage();
+            }
+            if let Err(e) = convert(&args[2], args.get(3)) {
+                eprintln!("convert: {}", e);
+                exit(1);
+            }
+        }
         "ingest" => {
             if args.len() < 4 {
                 usage();

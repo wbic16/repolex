@@ -69,6 +69,27 @@ positions (parent links), closing much of the gzip gap.
   `graphs/supermodeltools--bigiron.phext`: subjects with
   tree-sitter `grammarName` `"command"` → 452 shell command nodes.
 
+## Ask it questions — the PhextQL surface
+
+PhextQL (Will's unified grammar of every text format, unified by
+selection) is integrated as three primitives on the graph phexts:
+
+```
+repolex analyze graphs/scrapy--slybot.phext
+  # extent map: 283 subjects, 2,901 triples, extents per layer,
+  # predicate census (slybot is mostly git history: 224 of 283
+  # subjects live in the commit layer)
+
+repolex select graphs/supermodeltools--bigiron.phext 'p=<.../grammarName>,o="command"'
+  # selection is scroll-granular (PhextQL selects extents, then
+  # you read them); --out inscribes the selection as a phext with
+  # its provenance as a standoff scroll in book 9 — base untouched
+
+repolex follow corpus.phext 1.1.1/347.2.1/2.1.1
+  # cross-scroll fetch: bigiron's dependency scroll names pytest's
+  # coordinate; follow resolves it and returns pytest's record
+```
+
 ## Grow the network
 
 ```

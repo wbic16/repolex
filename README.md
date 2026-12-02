@@ -399,6 +399,8 @@ repolex serve graphs/repolex-ai--lexq.phext 19002   # host the whole graph: /sel
 ```
 
 First `convert` run (2026-12-02): lexq — their own query tool —
-530,540 triples, verified lossless, ~45 s. (`serve` exists because
-SQ's host mode served only the first ~100 scrolls of a sparse
-graph phext — one "universe" — while this serves all 46,283.)
+530,540 triples, verified lossless, ~45 s. The graph also serves
+whole under phext-edit (phext-lattice) and SQ — all 46,283
+scrolls, verified against the reference tools after a format
+alignment fix (see SIDE-BY-SIDE.md, "The format finding");
+`serve` remains as the zero-dependency host.
